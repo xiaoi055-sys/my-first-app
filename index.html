@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>柴柴衝衝衝！</title>
+<style>
+  /* ===== 全域設定 ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  :root {
+    --primary: #FF6B35;
+    --secondary: #FFD166;
+    --accent: #06D6A0;
+    --bg: #FFF9F0;
+    --card: #FFFFFF;
+    --text: #3D2B1F;
+    --sub: #8B6F5E;
+    --shadow: 0 8px 32px rgba(255,107,53,0.15);
+  }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== 頂部狀態欄 ===== */
+  .status-bar {
+    background: linear-gradient(135deg, #FF6B35, #FF8C42);
+    padding: 50px 20px 20px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .status-bar::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+  }
+
+  .status-bar::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 20px;
+    width: 80px; height: 80px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    position: relative; z-index: 1;
+  }
+
+  .greeting { font-size: 14px; opacity: 0.85; }
+  .app-name { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+
+  .points-badge {
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 8px 16px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .points-num { font-size: 24px; font-weight: 900; }
+  .points-label { font-size: 11px; opacity: 0.85; }
+
+  /* ===== 柴犬角色 ===== */
+  .shiba-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative; z-index: 1;
+  }
+
+  .shiba-avatar {
+    width: 80px; height: 80px;
+    background: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    position: relative;
+    animation: shibaFloat 3s ease-in-out infinite;
+  }
+
+  .shiba-status-tag {
+    position: absolute;
+    bottom: -4px; right: -4px;
+    background: var(--accent);
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+    border: 2px solid white;
+  }
+
+  @keyframes shibaFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .shiba-info { color: white; }
+  .shiba-name { font-size: 18px; font-weight: 800; }
+  .shiba-level { font-size: 12px; opacity: 0.85; margin-bottom: 6px; }
+
+  .exp-bar-wrap {
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    height: 8px;
+    width: 160px;
+    overflow: hidden;
+  }
+
+  .exp-bar-fill {
+    height: 100%;
+    background: white;
+    border-radius: 10px;
+    transition: width 1s ease;
+  }
+
+  .exp-text { font-size: 10px; opacity: 0.8; margin-top: 3px; }
+
+  /* ===== 連續天數 ===== */
+  .streak-banner {
+    background: linear-gradient(135deg, #FFD166, #FFBA08);
+    margin: 16px;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 15px rgba(255,186,8,0.3);
+  }
+
+  .streak-fire { font-size: 32px; animation: fireWiggle 1s ease-in-out infinite; }
+  @keyframes fireWiggle {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  .streak-info { flex: 1; }
+  .streak-num { font-size: 22px; font-weight: 900; color: #7C4700; }
+  .streak-label { font-size: 12px; color: #7C4700; font-weight: 600; }
+  .streak-msg { font-size: 11px; color: #A0621A; margin-top: 2px; }
+
+  .streak-dots {
+    display: flex; gap: 4px;
+  }
+
+  .dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .dot.done { background: #7C4700; color: #FFD166; }
+  .dot.today { background: white; color: #7C4700; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .dot.future { background: rgba(124,71,0,0.2); color: #A0621A; }
+
+  /* ===== 區塊標題 ===== */
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 16px 10px;
+  }
+
+  .section-title {
+    font-size: 18px; font-weight: 800; color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .section-badge {
+    background: var(--primary);
+    color: white;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px;
+  }
+
+  .section-link { font-size: 13px; color: var(--primary); font-weight: 600; }
+
+  /* ===== 任務卡片 ===== */
+  .tasks-container { padding: 0 16px; }
+
+  .task-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .task-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .task-card.easy::before { background: var(--accent); }
+  .task-card.medium::before { background: var(--secondary); }
+  .task-card.hard::before { background: var(--primary); }
+
+  .task-card.done {
+    opacity: 0.6;
+    border-color: var(--accent);
+    background: #F0FFF8;
+  }
+
+  .task-card:active { transform: scale(0.98); }
+
+  .task-icon-wrap {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  .task-card.easy .task-icon-wrap { background: #E8FFF6; }
+  .task-card.medium .task-icon-wrap { background: #FFF8E0; }
+  .task-card.hard .task-icon-wrap { background: #FFF0EB; }
+
+  .task-info { flex: 1; }
+  .task-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+  .task-desc { font-size: 12px; color: var(--sub); margin-bottom: 6px; }
+
+  .task-meta { display: flex; align-items: center; gap: 8px; }
+
+  .task-pts {
+    background: var(--secondary);
+    color: #7C4700;
+    font-size: 11px; font-weight: 800;
+    padding: 2px 8px; border-radius: 8px;
+  }
+
+  .task-diff {
+    font-size: 10px; color: var(--sub);
+    display: flex; align-items: center; gap: 2px;
+  }
+
+  .task-action {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .task-action.pending {
+    background: linear-gradient(135deg, var(--primary), #FF8C42);
+    box-shadow: 0 4px 12px rgba(255,107,53,0.4);
+  }
+
+  .task-action.completed {
+    background: var(--accent);
+    box-shadow: 0 4px 12px rgba(6,214,160,0.3);
+  }
+
+  .task-action:active { transform: scale(0.9); }
+
+  /* ===== Boss 關卡 ===== */
+  .boss-card {
+    background: linear-gradient(135deg, #2D1B69, #11998E);
+    border-radius: 24px;
+    padding: 20px;
+    margin: 16px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(45,27,105,0.4);
+  }
+
+  .boss-card::before {
+    content: '👾';
+    position: absolute;
+    right: -10px; top: -10px;
+    font-size: 100px;
+    opacity: 0.15;
+    transform: rotate(15deg);
+  }
+
+  .boss-title {
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; opacity: 0.7; margin-bottom: 6px;
+  }
+
+  .boss-name { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+  .boss-desc { font-size: 12px; opacity: 0.7; margin-bottom: 14px; }
+
+  .boss-hp-bar {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    height: 10px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+
+  .boss-hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF6B35, #FF0844);
+    border-radius: 10px;
+    transition: width 1s ease;
+  }
+
+  .boss-meta {
+    display: flex; justify-content: space-between;
+    font-size: 11px; opacity: 0.75; margin-bottom: 14px;
+  }
+
+  .boss-btn {
+    background: white;
+    color: #2D1B69;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 24px;
+    font-size: 15px; font-weight: 800;
+    width: 100%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+  }
+
+  .boss-btn:active { transform: scale(0.97); }
+
+  /* ===== 積分商店預覽 ===== */
+  .shop-scroll {
+    display: flex; gap: 12px;
+    overflow-x: auto;
+    padding: 4px 16px 16px;
+    scrollbar-width: none;
+  }
+  .shop-scroll::-webkit-scrollbar { display: none; }
+
+  .shop-item {
+    background: white;
+    border-radius: 20px;
+    padding: 16px;
+    text-align: center;
+    min-width: 110px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .shop-item:active { transform: scale(0.95); border-color: var(--primary); }
+  .shop-item-icon { font-size: 36px; margin-bottom: 8px; }
+  .shop-item-name { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .shop-item-price {
+    background: var(--secondary);
+    color: #7C4700;
+    font-size: 11px; font-weight: 800;
+    padding: 3px 10px; border-radius: 10px;
+    display: inline-block;
+  }
+
+  /* ===== 底部導覽 ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: white;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    display: flex;
+    padding: 10px 0 30px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 3px;
+    cursor: pointer;
+    padding: 4px;
+    transition: all 0.2s;
+  }
+
+  .nav-icon {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    transition: all 0.2s;
+  }
+
+  .nav-item.active .nav-icon {
+    background: linear-gradient(135deg, var(--primary), #FF8C42);
+    box-shadow: 0 4px 12px rgba(255,107,53,0.3);
+    transform: translateY(-2px);
+  }
+
+  .nav-label { font-size: 10px; font-weight: 600; color: var(--sub); }
+  .nav-item.active .nav-label { color: var(--primary); }
+
+  /* ===== 彈出完成動畫 ===== */
+  .confetti-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+  }
+
+  .confetti-overlay.show { display: block; }
+
+  .popup-reward {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: white;
+    border-radius: 28px;
+    padding: 32px 40px;
+    text-align: center;
+    z-index: 1000;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+
+  .popup-reward.show {
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+  }
+
+  .popup-shiba { font-size: 60px; animation: popShiba 0.5s ease; margin-bottom: 8px; }
+  @keyframes popShiba {
+    0% { transform: scale(0) rotate(-20deg); }
+    60% { transform: scale(1.2) rotate(5deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  .popup-title { font-size: 22px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
+  .popup-pts { font-size: 42px; font-weight: 900; color: var(--primary); margin-bottom: 4px; }
+  .popup-label { font-size: 13px; color: var(--sub); margin-bottom: 20px; }
+  .popup-btn {
+    background: linear-gradient(135deg, var(--primary), #FF8C42);
+    color: white; border: none;
+    border-radius: 16px;
+    padding: 14px 32px;
+    font-size: 16px; font-weight: 800;
+    width: 100%; cursor: pointer;
+  }
+
+  /* ===== 卷軸空間 ===== */
+  .scroll-content { padding-bottom: 100px; }
+
+  /* ===== 頁面切換 ===== */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== 排行榜頁面 ===== */
+  .rank-header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    padding: 50px 20px 30px;
+    color: white;
+    text-align: center;
+  }
+
+  .rank-title-big { font-size: 26px; font-weight: 900; margin-bottom: 4px; }
+  .rank-sub { font-size: 13px; opacity: 0.8; }
+
+  .my-rank-card {
+    background: white; margin: 16px; border-radius: 20px;
+    padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .rank-number { font-size: 32px; font-weight: 900; color: var(--primary); width: 44px; }
+  .rank-avatar { font-size: 36px; }
+  .rank-info { flex: 1; }
+  .rank-name { font-size: 16px; font-weight: 700; }
+  .rank-pts-small { font-size: 13px; color: var(--sub); }
+  .rank-crown { font-size: 24px; }
+
+  .leaderboard { padding: 0 16px 100px; }
+  .lb-item {
+    background: white; border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+
+  .lb-rank { font-size: 18px; font-weight: 900; width: 36px; color: var(--sub); }
+  .lb-rank.gold { color: #FFB800; }
+  .lb-rank.silver { color: #9E9E9E; }
+  .lb-rank.bronze { color: #CD7F32; }
+  .lb-avatar { font-size: 28px; }
+  .lb-name { flex: 1; font-size: 14px; font-weight: 600; }
+  .lb-score { font-size: 15px; font-weight: 800; color: var(--primary); }
+
+  /* ===== 個人資料頁面 ===== */
+  .profile-header {
+    background: linear-gradient(135deg, #FF6B35, #FF8C42);
+    padding: 50px 20px 40px;
+    text-align: center;
+    color: white;
+  }
+
+  .profile-shiba { font-size: 70px; margin-bottom: 8px; display: block; }
+  .profile-name { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+  .profile-join { font-size: 12px; opacity: 0.8; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; padding: 16px; margin-top: -20px;
+  }
+
+  .stat-card {
+    background: white; border-radius: 16px;
+    padding: 16px 12px; text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+
+  .stat-icon { font-size: 28px; margin-bottom: 4px; }
+  .stat-num { font-size: 22px; font-weight: 900; color: var(--text); }
+  .stat-label { font-size: 10px; color: var(--sub); font-weight: 600; }
+
+  .achievements { padding: 0 16px 100px; }
+  .ach-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+  .ach-item {
+    background: white; border-radius: 16px;
+    padding: 14px 16px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+  }
+
+  .ach-icon { font-size: 32px; }
+  .ach-info { flex: 1; }
+  .ach-name { font-size: 14px; font-weight: 700; }
+  .ach-desc { font-size: 12px; color: var(--sub); }
+  .ach-badge { background: var(--accent); color: white; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+  .ach-badge.locked { background: #E0E0E0; color: var(--sub); }
+
+  /* ===== 粒子特效 ===== */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 24px;
+    z-index: 998;
+    animation: particleFly 1.5s ease forwards;
+  }
+
+  @keyframes particleFly {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-200px) scale(0.5) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 主頁面 ===== -->
+<div id="page-home" class="page active">
+  <div class="status-bar">
+    <div class="top-row">
+      <div>
+        <div class="greeting" id="greetingText">早安！今天也要加油！</div>
+        <div class="app-name">柴柴衝衝衝！🐕</div>
+      </div>
+      <div class="points-badge">
+        <div class="points-num" id="totalPoints">320</div>
+        <div class="points-label">⭐ 積分</div>
+      </div>
+    </div>
+
+    <div class="shiba-section">
+      <div class="shiba-avatar" id="shibaAvatar">
+        🐕
+        <div class="shiba-status-tag" id="shibaStatus">Lv.5</div>
+      </div>
+      <div class="shiba-info">
+        <div class="shiba-name">小柴！</div>
+        <div class="shiba-level" id="shibaLevelText">冒險犬 · Lv.5</div>
+        <div class="exp-bar-wrap">
+          <div class="exp-bar-fill" id="expBar" style="width: 65%;"></div>
+        </div>
+        <div class="exp-text" id="expText">EXP: 650 / 1000</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-content">
+    <!-- 連續天數 -->
+    <div style="padding: 16px 0 0;">
+      <div class="streak-banner">
+        <div class="streak-fire">🔥</div>
+        <div class="streak-info">
+          <div class="streak-num" id="streakNum">7 天</div>
+          <div class="streak-label">連續簽到</div>
+          <div class="streak-msg">再堅持 3 天獲得稀有皮膚！</div>
+        </div>
+        <div class="streak-dots" id="streakDots"></div>
+      </div>
+    </div>
+
+    <!-- Boss 關卡 -->
+    <div>
+      <div class="boss-card">
+        <div class="boss-title">⚔️ 週 BOSS 挑戰</div>
+        <div class="boss-name">🐱 邪惡貓貓王</div>
+        <div class="boss-desc">完成本週所有任務擊敗 Boss！</div>
+        <div class="boss-hp-bar">
+          <div class="boss-hp-fill" id="bossHp" style="width: 72%;"></div>
+        </div>
+        <div class="boss-meta">
+          <span>HP: 720 / 1000</span>
+          <span>💎 獎勵: 500積分</span>
+        </div>
+        <button class="boss-btn" onclick="attackBoss()">
+          ⚔️ 攻擊 Boss！（需完成今日任務）
+        </button>
+      </div>
+    </div>
+
+    <!-- 今日任務 -->
+    <div class="section-header">
+      <div class="section-title">
+        📋 今日任務
+        <span class="section-badge" id="taskProgress">0/5</span>
+      </div>
+      <div class="section-link" onclick="refreshTasks()">刷新</div>
+    </div>
+
+    <div class="tasks-container" id="tasksContainer"></div>
+
+    <!-- 積分商店 -->
+    <div class="section-header" style="padding-top: 8px;">
+      <div class="section-title">🛒 積分商店</div>
+      <div class="section-link">查看全部</div>
+    </div>
+
+    <div class="shop-scroll">
+      <div class="shop-item">
+        <div class="shop-item-icon">🦺</div>
+        <div class="shop-item-name">勇者背心</div>
+        <div class="shop-item-price">⭐ 200</div>
+      </div>
+      <div class="shop-item">
+        <div class="shop-item-icon">👑</div>
+        <div class="shop-item-name">王者皇冠</div>
+        <div class="shop-item-price">⭐ 500</div>
+      </div>
+      <div class="shop-item">
+        <div class="shop-item-icon">🎒</div>
+        <div class="shop-item-name">冒險背包</div>
+        <div class="shop-item-price">⭐ 350</div>
+      </div>
+      <div class="shop-item">
+        <div class="shop-item-icon">🌈</div>
+        <div class="shop-item-name">彩虹披風</div>
+        <div class="shop-item-price">⭐ 800</div>
+      </div>
+      <div class="shop-item">
+        <div class="shop-item-icon">⚡</div>
+        <div class="shop-item-name">閃電特效</div>
+        <div class="shop-item-price">⭐ 1000</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 排行榜頁面 ===== -->
+<div id="page-rank" class="page">
+  <div class="rank-header">
+    <div style="font-size: 48px; margin-bottom: 8px;">🏆</div>
+    <div class="rank-title-big">排行榜</div>
+    <div class="rank-sub">本週積分排名</div>
+  </div>
+
+  <div class="my-rank-card">
+    <div class="rank-number">#8</div>
+    <div class="rank-avatar">🐕</div>
+    <div class="rank-info">
+      <div class="rank-name">我的小柴</div>
+      <div class="rank-pts-small">⭐ 320 積分</div>
+    </div>
+    <div class="rank-crown">🎖️</div>
+  </div>
+
+  <div class="leaderboard">
+    <div class="lb-item">
+      <div class="lb-rank gold">🥇</div>
+      <div class="lb-avatar">🦊</div>
+      <div class="lb-name">超級柴柴</div>
+      <div class="lb-score">⭐ 1,250</div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank silver">🥈</div>
+      <div class="lb-avatar">🐺</div>
+      <div class="lb-name">任務達人</div>
+      <div class="lb-score">⭐ 1,100</div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank bronze">🥉</div>
+      <div class="lb-avatar">🐻</div>
+      <div class="lb-name">每日王者</div>
+      <div class="lb-score">⭐ 980</div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank" style="color:#FF6B35">4</div>
+      <div class="lb-avatar">🐱</div>
+      <div class="lb-name">連環衝關</div>
+      <div class="lb-score">⭐ 850</div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank">5</div>
+      <div class="lb-avatar">🐸</div>
+      <div class="lb-name">積分狂人</div>
+      <div class="lb-score">⭐ 720</div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank">6</div>
+      <div class="lb-avatar">🦁</div>
+      <div class="lb-name">衝衝衝！</div>
+      <div class="lb-score">⭐ 650</div>
+    </div>
+    <div class="lb-item">
+      <div class="lb-rank">7</div>
+      <div class="lb-avatar">🐧</div>
+      <div class="lb-name">企鵝勇士</div>
+      <div class="lb-score">⭐ 430</div>
+    </div>
+    <div class="lb-item" style="border: 2px solid #FF6B35;">
+      <div class="lb-rank" style="color:#FF6B35">8</div>
+      <div class="lb-avatar">🐕</div>
+      <div class="lb-name">我的小柴 👈</div>
+      <div class="lb-score">⭐ 320</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 個人資料頁面 ===== -->
+<div id="page-profile" class="page">
+  <div class="profile-header">
+    <span class="profile-shiba" id="profileShiba">🐕</span>
+    <div class="profile-name">我的小柴</div>
+    <div class="profile-join">加入日期：2025年1月1日</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-num" id="profilePoints">320</div>
+      <div class="stat-label">總積分</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-num">7</div>
+      <div class="stat-label">連續天數</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-num" id="profileDone">0</div>
+      <div class="stat-label">完成任務</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⚔️</div>
+      <div class="stat-num">3</div>
+      <div class="stat-label">Boss 擊敗</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏆</div>
+      <div class="stat-num">8</div>
+      <div class="stat-label">本週排名</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🎖️</div>
+      <div class="stat-num">5</div>
+      <div class="stat-label">成就解鎖</div>
+    </div>
+  </div>
+
+  <div class="achievements">
+    <div class="ach-title">🏅 成就系統</div>
+    <div class="ach-item">
+      <div class="ach-icon">🌅</div>
+      <div class="ach-info">
+        <div class="ach-name">早起的柴犬</div>
+        <div class="ach-desc">連續7天完成早晨任務</div>
+      </div>
+      <div class="ach-badge">已解鎖</div>
+    </div>
+    <div class="ach-item">
+      <div class="ach-icon">💪</div>
+      <div class="ach-info">
+        <div class="ach-name">鐵血勇士</div>
+        <div class="ach-desc">單日完成所有困難任務</div>
+      </div>
+      <div class="ach-badge">已解鎖</div>
+    </div>
+    <div class="ach-item">
+      <div class="ach-icon">🔥</div>
+      <div class="ach-info">
+        <div class="ach-name">燃燒吧！</div>
+        <div class="ach-desc">連續30天不中斷</div>
+      </div>
+      <div class="ach-badge locked">進行中 7/30</div>
+    </div>
+    <div class="ach-item">
+      <div class="ach-icon">💎</div>
+      <div class="ach-info">
+        <div class="ach-name">積分大王</div>
+        <div class="ach-desc">累積積分達 1000 點</div>
+      </div>
+      <div class="ach-badge locked">進行中 320/1000</div>
+    </div>
+    <div class="ach-item">
+      <div class="ach-icon">👾</div>
+      <div class="ach-info">
+        <div class="ach-name">Boss 殺手</div>
+        <div class="ach-desc">擊敗 5 個 Boss</div>
+      </div>
+      <div class="ach-badge locked">進行中 3/5</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 底部導覽 ===== -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchPage('home', this)">
+    <div class="nav-icon">🏠</div>
+    <div class="nav-label">首頁</div>
+  </div>
+  <div class="nav-item" onclick="switchPage('rank', this)">
+    <div class="nav-icon">🏆</div>
+    <div class="nav-label">排行榜</div>
+  </div>
+  <div class="nav-item" onclick="switchPage('profile', this)">
+    <div class="nav-icon">🐕</div>
+    <div class="nav-label">我的柴</div>
+  </div>
+</div>
+
+<!-- ===== 完成彈出視窗 ===== -->
+<div class="confetti-overlay" id="confettiOverlay"></div>
+<div class="popup-reward" id="popupReward">
+  <div class="popup-shiba" id="popupShiba">🎉</div>
+  <div class="popup-title">任務完成！</div>
+  <div class="popup-pts" id="popupPts">+50</div>
+  <div class="popup-label">⭐ 積分獲得！</div>
+  <button class="popup-btn" onclick="closePopup()">太棒了！繼續衝 🚀</button>
+</div>
+
+<script>
+// ===== 資料設定 =====
+let gameData = {
+  points: 320,
+  exp: 650,
+  expMax: 1000,
+  level: 5,
+  streak: 7,
+  completedTasks: 0,
+  bossHp: 720,
+  bossMaxHp: 1000
+};
+
+const tasks = [
+  { id:1, name:'晨間冥想', desc:'靜心5分鐘，開啟美好一天', icon:'🧘', pts:30, diff:'easy', diffLabel:'簡單', done:false },
+  { id:2, name:'喝足夠的水', desc:'喝8杯水保持健康', icon:'💧', pts:20, diff:'easy', diffLabel:'簡單', done:false },
+  { id:3, name:'運動30分鐘', desc:'跑步、健身都算', icon:'🏃', pts:50, diff:'medium', diffLabel:'中等', done:false },
+  { id:4, name:'學習新技能', desc:'閱讀或看教學影片1小時', icon:'📚', pts:60, diff:'medium', diffLabel:'中等', done:false },
+  { id:5, name:'挑戰今日Boss', desc:'完成一件困難的事', icon:'⚔️', pts:100, diff:'hard', diffLabel:'困難', done:false },
+];
+
+// ===== 初始化 =====
+function init() {
+  setGreeting();
+  renderStreakDots();
+  renderTasks();
+  updateUI();
+}
+
+function setGreeting() {
+  const hour = new Date().getHours();
+  let msg = '早安！今天也要加油！';
+  if (hour >= 12 && hour < 18) msg = '午安！保持衝勁！🔥';
+  else if (hour >= 18) msg = '晚安！今天做得很棒！🌙';
+  document.getElementById('greetingText').textContent = msg;
+}
+
+function renderStreakDots() {
+  const container = document.getElementById('streakDots');
+  const days = ['一','二','三','四','五','六','日'];
+  const today = new Date().getDay();
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    let cls = 'future';
+    if (i < today) cls = 'done';
+    else if (i === today) cls = 'today';
+    html += `<div class="dot ${cls}">${cls === 'done' ? '✓' : days[i]}</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function renderTasks() {
+  const container = document.getElementById('tasksContainer');
+  let html = '';
+  tasks.forEach(task => {
+    html += `
+      <div class="task-card ${task.diff} ${task.done ? 'done' : ''}" id="task-${task.id}">
+        <div class="task-icon-wrap">${task.icon}</div>
+        <div class="task-info">
+          <div class="task-name">${task.done ? '✅ ' : ''}${task.name}</div>
+          <div class="task-desc">${task.desc}</div>
+          <div class="task-meta">
+            <span class="task-pts">⭐ +${task.pts}</span>
+            <span class="task-diff">
+              ${task.diff === 'easy' ? '🟢' : task.diff === 'medium' ? '🟡' : '🔴'} ${task.diffLabel}
+            </span>
+          </div>
+        </div>
+        <button class="task-action ${task.done ? 'completed' : 'pending'}"
+          onclick="${task.done ? '' : `completeTask(${task.id})`}"
+          ${task.done ? 'disabled' : ''}>
+          ${task.done ? '✅' : '▶'}
+        </button>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+  updateTaskProgress();
+}
+
+function completeTask(id) {
+  const task = tasks.find(t => t.id === id);
+  if (!task || task.done) return;
+  task.done = true;
+  gameData.completedTasks++;
+  addPoints(task.pts);
+  addExp(task.pts * 2);
+  renderTasks();
+  showRewardPopup(task.pts, task.icon);
+  spawnParticles(task.icon);
+  damageBoss(task.pts * 2.8);
+  updateProfileStats();
+}
+
+function addPoints(pts) {
+  gameData.points += pts;
+  document.getElementById('totalPoints').textContent = gameData.points;
+  document.getElementById('profilePoints').textContent = gameData.points;
+}
+
+function addExp(exp) {
+  gameData.exp += exp;
+  if (gameData.exp >= gameData.expMax) {
+    gameData.exp -= gameData.expMax;
+    gameData.level++;
+    gameData.expMax = Math.floor(gameData.expMax * 1.5);
+    document.getElementById('shibaStatus').textContent = `Lv.${gameData.level}`;
+    document.getElementById('shibaLevelText').textContent = `冒險犬 · Lv.${gameData.level}`;
+    // 升級特效
+    spawnParticles('🌟');
+    setTimeout(() => spawnParticles('✨'), 200);
+  }
+  const pct = (gameData.exp / gameData.expMax * 100).toFixed(0);
+  document.getElementById('expBar').style.width = pct + '%';
+  document.getElementById('expText').textContent = `EXP: ${gameData.exp} / ${gameData.expMax}`;
+}
+
+function damageBoss(dmg) {
+  gameData.bossHp = Math.max(0, gameData.bossHp - dmg);
+  const pct = (gameData.bossHp / gameData.bossMaxHp * 100).toFixed(0);
+  document.getElementById('bossHp').style.width = pct + '%';
+}
+
+function attackBoss() {
+  if (!tasks.some(t => t.done)) {
+    alert('汪！先完成至少一個任務才能攻擊喔！🐕');
+    return;
+  }
+  spawnParticles('⚔️');
+  damageBoss(50);
+  if (gameData.bossHp <= 0) {
+    alert('🎉 恭喜！你擊敗了邪惡貓貓王！獲得 500 積分！');
+    addPoints(500);
+    addExp(1000);
+  }
+}
+
+function updateTaskProgress() {
+  const done = tasks.filter(t => t.done).length;
+  document.getElementById('taskProgress').textContent = `${done}/${tasks.length}`;
+}
+
+function updateUI() {
+  const pct = (gameData.exp / gameData.expMax * 100).toFixed(0);
+  document.getElementById('expBar').style.width = pct + '%';
+  document.getElementById('expText').textContent = `EXP: ${gameData.exp} / ${gameData.expMax}`;
+  document.getElementById('bossHp').style.width = `${(gameData.bossHp / gameData.bossMaxHp * 100)}%`;
+}
+
+function updateProfileStats() {
+  document.getElementById('profileDone').textContent = gameData.completedTasks;
+}
+
+// ===== 獎勵彈窗 =====
+function showRewardPopup(pts, icon) {
+  document.getElementById('popupShiba').textContent = icon + '🐕';
+  document.getElementById('popupPts').textContent = '+' + pts;
+  document.getElementById('popupReward').classList.add('show');
+  document.getElementById('confettiOverlay').classList.add('show');
+}
+
+function closePopup() {
+  document.getElementById('popupReward').classList.remove('show');
+  document.getElementById('confettiOverlay').classList.remove('show');
+}
+
+// ===== 粒子特效 =====
+function spawnParticles(emoji) {
+  const count = 8;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emoji;
+    p.style.left = (20 + Math.random() * 60) + 'vw';
+    p.style.top = (30 + Math.random() * 30) + 'vh';
+    p.style.animationDelay = (Math.random() * 0.5) + 's';
+    p.style.fontSize = (16 + Math.random() * 20) + 'px';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 2000);
+  }
+}
+
+// ===== 刷新任務 =====
+function refreshTasks() {
+  if (tasks.every(t => t.done)) {
+    alert('汪！今天的任務都完成啦！明天再來！🐕');
+    return;
+  }
+  alert('任務已是最新狀態！');
+}
+
+// ===== 頁面切換 =====
+function switchPage(name, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  navEl.classList.add('active');
+}
+
+// ===== 啟動 =====
+init();
+</script>
+</body>
+</html>
